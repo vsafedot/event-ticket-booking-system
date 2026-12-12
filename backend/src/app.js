@@ -1,4 +1,6 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
 const { AppError } = require('./errors');
 const { createAuthService } = require('./authService');
 const { createEventService } = require('./eventService');
@@ -15,6 +17,41 @@ function createApp({ db, clock = () => new Date(), jwtSecret, bcryptRounds }) {
   const bookings = createBookingService({ db, clock });
 
   const app = express();
+  
+  // Security headers
+  app.use(helmet());
+  
+  // Rate limiters
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'TOO_MANY_REQUESTS',
+          message: 'Too many requests, please try again later.'
+        }
+      });
+    }
+  });
+
+  const bookingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({
+        error: {
+          code: 'TOO_MANY_REQUESTS',
+          message: 'Too many requests, please try again later.'
+        }
+      });
+    }
+  });
+
   app.use(express.json());
 
   const authenticate = (req, _res, next) => {
@@ -35,8 +72,8 @@ function createApp({ db, clock = () => new Date(), jwtSecret, bcryptRounds }) {
   const bookingId = (req) => id(req, 'BOOKING_NOT_FOUND', 'Booking not found');
 
   // Auth
-  app.post('/api/auth/register', (req, res) => res.status(201).json({ user: auth.register(req.body) }));
-  app.post('/api/auth/login', (req, res) => res.json(auth.login(req.body)));
+  app.post('/api/auth/register', authLimiter, (req, res) => res.status(201).json({ user: auth.register(req.body) }));
+  app.post('/api/auth/login', authLimiter, (req, res) => res.json(auth.login(req.body)));
 
   // Events
   app.post('/api/events', authenticate, adminOnly, (req, res) => res.status(201).json(events.create(req.body)));
@@ -49,7 +86,7 @@ function createApp({ db, clock = () => new Date(), jwtSecret, bcryptRounds }) {
   });
 
   // Bookings
-  app.post('/api/events/:id/book', authenticate, (req, res) =>
+  app.post('/api/events/:id/book', authenticate, bookingLimiter, (req, res) =>
     res.status(201).json(bookings.book(req.user.id, eventId(req), (req.body || {}).tickets))
   );
   app.post('/api/events/:id/add-seats', authenticate, adminOnly, (req, res) =>
