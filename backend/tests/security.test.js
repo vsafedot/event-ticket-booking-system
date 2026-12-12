@@ -112,15 +112,11 @@ describe('Security Middleware', () => {
     });
 
     it('booking rate limits are independent from auth rate limits', async () => {
-      // Max out auth rate limit
-      for (let i = 0; i < 5; i++) {
-        await request(ctx.app)
-          .post('/api/auth/login')
-          .send({ email: 'test@example.com', password: 'wrong' });
-      }
-
-      // Booking should still work
+      // Create admin and user first (before maxing out auth limit)
       const admin = await signup(ctx, 'admin@example.com', { admin: true });
+      const user = await signup(ctx, 'user@example.com');
+      
+      // Create event
       const event = await request(ctx.app)
         .post('/api/events')
         .set(admin.auth)
@@ -134,7 +130,14 @@ describe('Security Middleware', () => {
           seatsAvailable: 100,
         });
       
-      const user = await signup(ctx, 'user@example.com');
+      // Now max out auth rate limit (3 more requests, we already did 2 above)
+      for (let i = 0; i < 3; i++) {
+        await request(ctx.app)
+          .post('/api/auth/login')
+          .send({ email: 'test@example.com', password: 'wrong' });
+      }
+
+      // Booking should still work despite auth limit being hit
       const res = await request(ctx.app)
         .post(`/api/events/${event.body.id}/book`)
         .set(user.auth)
