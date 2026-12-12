@@ -1,0 +1,30 @@
+:root { --bg:#f5f6fa; --card:#fff; --text:#1c1f2b; --muted:#6b7285; --accent:#4f46e5; --danger:#dc2626; --ok:#15803d; --border:#e3e5ee; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#12141c; --card:#1c1f2b; --text:#eceef6; --muted:#9aa1b5; --accent:#818cf8; --danger:#f87171; --ok:#4ade80; --border:#2c3040; }
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+nav { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem; margin:1rem 0; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1rem; }
+.grid .card { margin:0; }
+.filters { display:flex; flex-wrap:wrap; gap:.5rem; }
+.auth, .admin { max-width:420px; display:flex; flex-direction:column; gap:.75rem; }
+label { display:flex; flex-direction:column; gap:.25rem; font-size:.9rem; }
+input, select { padding:.5rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+button { padding:.5rem .9rem; border:0; border-radius:8px; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+button.secondary { background:transparent; color:var(--text); border:1px solid var(--border); }
+button.danger { background:var(--danger); }
+button.link { background:none; color:var(--accent); padding:0; }
+nav button.active { outline:2px solid var(--accent); }
+.row { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+.qty { width:4.5rem; }
+.muted { color:var(--muted); }
+.tag { display:inline-block; font-size:.75rem; padding:.1rem .5rem; border-radius:99px; background:var(--bg); border:1px solid var(--border); text-transform:capitalize; }
+.tag.confirmed { color:var(--ok); } .tag.cancelled { color:var(--danger); }
+.msg { padding:.6rem .9rem; border-radius:8px; border:1px solid var(--border); }
+.msg.ok { color:var(--ok); } .msg.err { color:var(--danger); }
+table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid var(--border); }
